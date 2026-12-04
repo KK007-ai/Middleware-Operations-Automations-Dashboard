@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Middleware Operations Automations Dashboard</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--tx:#1b1f24;--mut:#667085;--ac:#0b6bcb;--code:#0f172a;--cm:#7dd3a8;--bd:#d9dde3;--kw:#f0abfc;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0d1117;--card:#161b22;--tx:#e6edf3;--mut:#9aa4b2;--ac:#58a6ff;--bd:#30363d}}
+:root[data-theme=dark]{--bg:#0d1117;--card:#161b22;--tx:#e6edf3;--mut:#9aa4b2;--ac:#58a6ff;--bd:#30363d}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.55 system-ui,-apple-system,Segoe UI,sans-serif}
+header{padding:28px 20px 8px;max-width:1000px;margin:auto}h1{margin:0;font-size:1.6rem}header p{color:var(--mut);margin:.3rem 0}
+nav{display:flex;gap:8px;flex-wrap:wrap;max-width:1000px;margin:12px auto;padding:0 20px}
+nav button{border:1px solid var(--bd);background:var(--card);color:var(--tx);padding:8px 12px;border-radius:8px;cursor:pointer;font:inherit}
+nav button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+main{max-width:1000px;margin:auto;padding:0 20px 40px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:16px;margin-bottom:14px}
+.meta{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}.tag{background:color-mix(in srgb,var(--ac) 15%,transparent);color:var(--ac);padding:2px 10px;border-radius:99px;font-size:.85rem}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.bar button{border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:6px;padding:5px 10px;cursor:pointer}
+pre{background:var(--code);color:#e2e8f0;padding:14px;border-radius:10px;overflow-x:auto;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;margin:10px 0 0;tab-size:2}
+.c{color:var(--cm)}
+a{color:var(--ac);text-decoration:none}a:hover{text-decoration:underline}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-bottom:14px}
+.kpi{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px 16px}.kpi b{display:block;font-size:1.7rem}.kpi span{color:var(--mut);font-size:.85rem}
+.pill{padding:2px 10px;border-radius:99px;font-size:.78rem;font-weight:600;color:#fff}.OK{background:#1a7f37}.WARN{background:#b7791f}.CRIT{background:#cf222e}
+table{width:100%;border-collapse:collapse;font-size:.92rem}th,td{text-align:left;padding:8px;border-bottom:1px solid var(--bd)}th{color:var(--mut);font-weight:600}
+.tw{overflow-x:auto}textarea{width:100%;min-height:70px;background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:8px;font:12px ui-monospace,monospace;box-sizing:border-box}
+.view{max-width:1000px;margin:auto}#top{margin-top:4px}
+body::before{content:"";position:fixed;inset:-20%;z-index:-1;background:radial-gradient(600px 400px at 20% 10%,color-mix(in srgb,var(--ac) 22%,transparent),transparent),radial-gradient(500px 400px at 85% 30%,rgba(124,58,237,.18),transparent);animation:drift 18s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate3d(4%,3%,0) scale(1.08)}}
+h1{background:linear-gradient(90deg,var(--ac),#8250df);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero{display:flex;align-items:center;gap:24px;flex-wrap:wrap;perspective:900px;padding:0 4px 10px}
+.cube{width:90px;height:90px;margin:34px;position:relative;transform-style:preserve-3d;animation:spin 14s linear infinite}
+.cube b{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:.8rem;background:linear-gradient(135deg,var(--ac),#7c3aed);border:1px solid #fff5;opacity:.92}
+.cube b:nth-child(1){transform:translateZ(45px)}.cube b:nth-child(2){transform:rotateY(90deg) translateZ(45px)}.cube b:nth-child(3){transform:rotateY(180deg) translateZ(45px)}
+.cube b:nth-child(4){transform:rotateY(-90deg) translateZ(45px)}.cube b:nth-child(5){transform:rotateX(90deg) translateZ(45px)}.cube b:nth-child(6){transform:rotateX(-90deg) translateZ(45px)}
+@keyframes spin{from{transform:rotateX(-20deg) rotateY(0)}to{transform:rotateX(-20deg) rotateY(360deg)}}
+.rise{animation:rise .6s both;animation-delay:calc(var(--i,0)*60ms)}
+@keyframes rise{from{opacity:0;transform:translateY(24px) rotateX(-14deg)}}
+.tilt{transform-style:preserve-3d;transition:transform .15s,box-shadow .2s;will-change:transform}.tilt:hover{box-shadow:0 18px 40px #0004}
+.tilt .bar,.tilt .meta{transform:translateZ(22px)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.chip{background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:6px 12px;font:600 .85rem ui-monospace,monospace;transition:transform .2s}.chip:hover{transform:translateY(-4px) rotateX(18deg)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#1a7f37;margin-right:6px;animation:pulse 2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 6px #1a7f3722}}
+.g2,.g3{display:grid;gap:12px;margin-bottom:12px}.g2{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}.g3{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.g2 .card,.g3 .card{margin:0}.pt{color:var(--mut);font-size:.82rem;margin-bottom:4px}.big{font-size:1.6rem;font-weight:700}
+.heat{display:grid;gap:3px;font-size:.75rem;grid-template-columns:70px repeat(5,1fr)}.heat i{font-style:normal;color:var(--mut)}.heat u{text-decoration:none;color:#fff;text-align:center;border-radius:4px;padding:5px 0}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+#top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;max-width:none;margin:0;padding:8px max(20px,calc((100% - 960px)/2));backdrop-filter:blur(10px);background:color-mix(in srgb,var(--bg) 80%,transparent)}
+.banner{border:1px solid var(--bd);border-left:6px solid;border-radius:10px;padding:10px 14px;margin-bottom:8px;background:var(--card)}.b-OK{border-left-color:#1a7f37}.b-WARN{border-left-color:#b7791f}.b-CRIT{border-left-color:#cf222e}
+.tb{border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:99px;padding:5px 12px;cursor:pointer}.tb[aria-pressed=true]{background:var(--ac);color:#fff;border-color:var(--ac)}
+.fb{border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:99px;padding:5px 12px;cursor:pointer}.fb[aria-pressed=true]{background:var(--ac);color:#fff;border-color:var(--ac)}
+input[type=search]{border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:8px;padding:7px 10px;font:inherit;max-width:220px}
+.at{font:600 11px system-ui,sans-serif;fill:var(--tx)}.as{font:10px system-ui,sans-serif;fill:var(--mut)}
+.fl{fill:none;stroke:var(--mut);stroke-width:1.4;stroke-dasharray:5 4;animation:dash 1s linear infinite}@keyframes dash{to{stroke-dashoffset:-9}}
+.nb{cursor:pointer}.nb rect{transition:filter .2s}.nb:hover rect{filter:brightness(1.25)}
+.lb{display:grid;grid-template-columns:72px 1fr 46px;gap:6px 8px;align-items:center;font-size:.78rem}.lb div{background:var(--bd);height:8px;border-radius:4px;overflow:hidden}.lb u{display:block;height:100%;border-radius:4px;text-decoration:none;transition:width .6s}.lb em{font-style:normal;text-align:right}
+.srv{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}.st{border:1px solid var(--bd);border-radius:10px;padding:8px;background:var(--bg)}.st b{display:block;font-size:.85rem}.st span{font-size:.78rem;color:#1a7f37}.st small{color:var(--mut);display:block}
+.card,.kpi,.banner{background:color-mix(in srgb,var(--card) 70%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.card{box-shadow:0 1px 0 #fff1 inset,0 8px 30px #0001}
+.hero{padding:18px 4px 26px;justify-content:space-between}
+.eyebrow{font:700 .75rem system-ui;letter-spacing:.14em;color:var(--ac)}
+.hl{font-size:clamp(1.9rem,5vw,3rem);line-height:1.08;margin:.3rem 0}
+.gt{background:linear-gradient(90deg,var(--ac),#8250df,#d946ef,var(--ac));background-size:200%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:sh 6s linear infinite}
+@keyframes sh{to{background-position:200% 0}}
+.sub{color:var(--mut);max-width:520px}.ctas{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.btn{padding:9px 16px;border-radius:10px;border:1px solid var(--bd);color:var(--tx);background:var(--card);transition:transform .2s,box-shadow .2s}
+.btn:hover{transform:translateY(-3px);box-shadow:0 10px 24px #0003;text-decoration:none}.btn.pri{background:linear-gradient(135deg,var(--ac),#8250df);color:#fff;border:0}
+.scene{position:relative;width:270px;height:250px;perspective:900px;margin:0 auto}
+.plate{position:absolute;left:25px;width:220px;height:74px;display:grid;place-items:center;border-radius:16px;color:#fff;font:600 .82rem system-ui;box-shadow:0 24px 40px #0004;transform:rotateX(58deg) rotateZ(-38deg);animation:fl 5s ease-in-out infinite}
+.p1{top:0;background:linear-gradient(135deg,#8250df,#d946ef)}.p2{top:78px;background:linear-gradient(135deg,#0b6bcb,#38bdf8);animation-delay:-1.6s}.p3{top:156px;background:linear-gradient(135deg,#1a7f37,#34d399);animation-delay:-3.2s}
+@keyframes fl{50%{translate:0 -14px}}
+#top .sp{margin-left:auto}#src.lv{background:#1a7f37;color:#fff}#top button.ic{padding:6px 10px}.chip{cursor:pointer}
+.tl{list-style:none;margin:0;padding:0}.tl li{border-left:3px solid var(--bd);padding:2px 0 10px 12px;font-size:.88rem}.tl small{color:var(--mut);display:block}
+dialog{border:1px solid var(--bd);border-radius:14px;background:var(--card);color:var(--tx);max-width:520px;width:calc(100% - 32px)}dialog::backdrop{background:#0008;backdrop-filter:blur(4px)}
+#top .tag{display:inline-flex;align-items:center}
+code{background:var(--bg);padding:1px 5px;border-radius:5px;font-size:.85em}#pgb ol{padding-left:20px;line-height:1.7}
+</style></head><body>
+<header><h1>Middleware Operations Automations Dashboard</h1>
+<p>All 8 Bash automation tasks in one place: open any script (every line commented) or check operational metrics.</p>
+<button id="th" style="border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:6px;padding:5px 10px;cursor:pointer">Toggle theme</button></header>
+<nav id="top"><button data-v="home">Dashboard</button><button data-v="scripts">Scripts</button><button data-v="metrics">Metrics</button><button data-v="architecture">Architecture</button><span id="src" class="tag sp">Simulated data</span><button id="cs" class="ic">Copy CSV</button><button id="tg" class="ic" aria-label="Toggle theme">Theme</button></nav>
+<div id="home" class="view"></div>
+<div id="scripts" class="view" hidden><nav id="nav"></nav><main id="main"></main></div>
+<div id="metrics" class="view" hidden></div>
+<div id="architecture" class="view" hidden></div>
+<dialog id="dlg"></dialog>
+
+<script type="text/plain" id="w1" data-t="MQ Health Check" data-f="mq_health_check.sh" data-k="Variables, functions, loops, conditions">
+#!/bin/bash                                   # shebang: run this file with bash
+# Task 1 - IBM MQ health check
+QMGRS=(QMGR1 QMGR2 QMGR3 QMGR4 QMGR5 QMGR6 QMGR7 QMGR8 QMGR9 QMGR10)                           # array variable: all 10 queue managers
+LOG="/tmp/mq_health.log"                      # variable: log file path
+ts() { date '+%F %T'; }                       # function: returns current timestamp
+check_qmgr() {                                # function: checks ONE queue manager
+  local qm="$1"                               # local variable: first argument
+  local status                                # declare variable for parsed status
+  # dspmq prints "QMNAME(QM1) STATUS(Running)"; sed extracts text inside STATUS()
+  status=$(dspmq -m "$qm" 2>/dev/null | sed -n 's/.*STATUS(\([^)]*\)).*/\1/p')
+  if [[ "$status" == "Running" ]]; then       # condition: string comparison
+    echo "$(ts) OK       $qm" | tee -a "$LOG" # print and append to log
+    return 0                                  # exit code 0 = healthy
+  else                                        # any other state is a problem
+    echo "$(ts) CRITICAL $qm status=${status:-unknown}" | tee -a "$LOG" # default 'unknown'
+    return 2                                  # exit code 2 = critical
+  fi                                          # end if
+}                                             # end function
+rc=0                                          # overall result starts as OK
+for qm in "${QMGRS[@]}"; do                   # loop over every queue manager
+  check_qmgr "$qm" || rc=2                    # if function fails, remember failure
+done                                          # end loop
+exit "$rc"                                    # return overall status to caller
+</script>
+
+<script type="text/plain" id="w2" data-t="Queue Depth Monitoring" data-f="queue_depth.sh" data-k="grep, awk, sed, command parsing">
+#!/bin/bash                                   # shebang
+# Task 2 - queue depth monitoring
+QMGRS=(QMGR1 QMGR2 QMGR3 QMGR4 QMGR5 QMGR6 QMGR7 QMGR8 QMGR9 QMGR10)                                # array: all 10 queue managers
+WARN=70                                       # warn when depth >= 70% of max
+# runmqsc output is split over lines, so: grep -o keeps only needed tokens
+for QM in "${QMGRS[@]}"; do   # loop over QMGR1 ... QMGR10 (queues APP.ORDERS.IN, APP.PAYMENTS.IN, ...)
+ echo "DISPLAY QLOCAL(APP.*) CURDEPTH MAXDEPTH" | runmqsc "$QM" \
+ | grep -oE 'QUEUE\([^)]*\)|CURDEPTH\([0-9]+\)|MAXDEPTH\([0-9]+\)' \
+ | sed -E 's/^([A-Z]+)\(([^)]*)\)$/\1 \2/' \
+ | awk -v warn="$WARN" -v qm="$QM" '                       # awk: pass threshold in as variable
+   $1=="QUEUE"    {q=$2}                      # remember current queue name
+   $1=="CURDEPTH" {cur=$2}                    # remember current depth
+   $1=="MAXDEPTH" {                           # MAXDEPTH comes last, so evaluate now
+     pct = (cur*100)/$2                       # percentage full
+     state = (pct>=warn) ? "WARN" : "OK"      # ternary picks status
+     printf "%-8s %-26s %6d/%-6d %5.1f%% %s\n", qm, q, cur, $2, pct, state # formatted row
+   }'                                         # end awk program
+done                                          # end loop over queue managers
+</script>
+
+<script type="text/plain" id="w3" data-t="ACE Health Monitoring" data-f="ace_health.sh" data-k="Exit codes, process checks, error handling">
+#!/bin/bash                                   # shebang: run with bash
+# Task 3 - IBM ACE health: node process + SERVER1 ... SERVER10
+set -uo pipefail                              # undefined variables and pipe failures are errors
+NODE="${1:-ACENODE1}"                         # integration node name (argument 1)
+SERVERS=(SERVER1 SERVER2 SERVER3 SERVER4 SERVER5 SERVER6 SERVER7 SERVER8 SERVER9 SERVER10)  # all 10 servers
+trap 'echo "ERROR line $LINENO (rc=$?)" >&2' ERR   # error handler prints the failing line
+# Exit codes follow the Nagios convention: 0 = OK, 1 = WARNING, 2 = CRITICAL
+if ! pgrep -f "bipservice.*$NODE" >/dev/null; then # process check: is the node service running?
+  echo "CRITICAL: $NODE process not running"       # report the problem
+  exit 2                                           # critical exit code
+fi                                                 # end if
+out=$(mqsilist "$NODE" 2>&1); rc=$?                # list servers; keep output and exit code
+if [[ $rc -ne 0 ]]; then                           # non-zero means mqsilist itself failed
+  echo "CRITICAL: mqsilist failed rc=$rc"          # report failure
+  exit 2                                           # critical exit code
+fi                                                 # end if
+down=()                                            # array that collects stopped servers
+for srv in "${SERVERS[@]}"; do                     # check every server in turn
+  # mqsilist prints: Integration server 'SERVER1' on integration node 'ACENODE1' is running.
+  grep -q "'$srv'.*is running" <<< "$out" || down+=("$srv")  # not running -> add to list
+done                                               # end loop
+if (( ${#down[@]} > 0 )); then                     # arithmetic test: any server down?
+  echo "CRITICAL: ${#down[@]}/10 stopped: ${down[*]}"  # show count and names
+  exit 2                                           # critical exit code
+fi                                                 # end if
+echo "OK: $NODE and 10/10 integration servers running"  # healthy message
+exit 0                                             # success
+</script>
+
+<script type="text/plain" id="w4" data-t="Kafka Monitoring" data-f="kafka_lag.sh" data-k="Functions, command execution, thresholds">
+#!/bin/bash                                   # shebang
+# Task 4 - Kafka consumer lag monitor
+BROKER="${BROKER:-localhost:9092}"            # env var with default
+GROUP="${1:?usage: $0 <consumer-group>}"      # arg 1 required, else print usage
+WARN=1000; CRIT=5000                          # lag thresholds (messages)
+get_lag() {                                   # function: returns total lag of group
+  # --describe columns: LAG is column 6; skip header; sum numeric values
+  kafka-consumer-groups.sh --bootstrap-server "$BROKER" --describe --group "$GROUP" 2>/dev/null \
+   | awk 'NR>1 && $6 ~ /^[0-9]+$/ {s+=$6} END{print s+0}'  # END prints sum (0 if empty)
+}                                             # end function
+lag=$(get_lag)                                # command substitution runs the function
+if   (( lag >= CRIT )); then echo "CRITICAL: lag=$lag"; exit 2   # above critical threshold
+elif (( lag >= WARN )); then echo "WARNING: lag=$lag";  exit 1   # above warning threshold
+else                         echo "OK: lag=$lag";       exit 0   # healthy
+fi                                            # end if chain
+</script>
+
+<script type="text/plain" id="w5" data-t="Log Analyzer" data-f="log_analyzer.sh" data-k="Regular expressions, log parsing">
+#!/bin/bash                                   # shebang
+# Task 5 - log analyzer. Log format: 2026-12-03 10:15:01 ERROR [MQ] AMQ9999 message
+LOGFILE="${1:?usage: $0 <logfile>}"           # file to analyse (required)
+[[ -r "$LOGFILE" ]] || { echo "Cannot read $LOGFILE"; exit 3; }  # test file is readable
+RE='^([0-9-]+) ([0-9:]+) (ERROR|WARN) \[([A-Z]+)\] (AMQ[0-9]+)'  # ERE with capture groups
+declare -A count                              # associative array: error code -> count
+while IFS= read -r line; do                   # read file line by line, keep spaces
+  if [[ $line =~ $RE ]]; then                 # bash regex match
+    code="${BASH_REMATCH[5]}"                 # group 5 = AMQ error code
+    (( count[$code]++ ))                      # increment counter for that code
+  fi                                          # end if
+done < "$LOGFILE"                             # feed file into the loop
+for c in "${!count[@]}"; do                   # iterate over array keys
+  printf "%-10s %d\n" "$c" "${count[$c]}"     # print code and total
+done | sort -k2 -nr | head -10                # sort by count desc, show top 10
+echo "--- ERRORS per hour ---"                # section header
+grep -E ' ERROR ' "$LOGFILE" | awk '{print substr($2,1,2)":00"}' | sort | uniq -c  # group by hour
+</script>
+
+<script type="text/plain" id="w6" data-t="Automated Deployment" data-f="deploy.sh" data-k="Shell functions, backups, validation">
+#!/bin/bash                                   # shebang
+# Task 6 - deploy a BAR/artifact with backup, validation and rollback
+set -euo pipefail                             # strict mode: stop on first error
+ARTIFACT="${1:?usage: $0 <file.bar>}"         # artifact to deploy
+TARGET="/opt/ace/deploy"                      # deployment directory
+BACKUP="/opt/ace/backup/$(date +%Y%m%d_%H%M%S).tar.gz"  # timestamped backup name
+validate() {                                  # function: pre-deployment checks
+  [[ -f "$ARTIFACT" ]] || { echo "Missing artifact"; return 1; }   # file exists?
+  [[ "$ARTIFACT" == *.bar ]] || { echo "Not a .bar file"; return 1; }  # extension ok?
+  unzip -tq "$ARTIFACT" >/dev/null || { echo "Corrupt archive"; return 1; }  # integrity test
+}                                             # end validate
+backup() { tar -czf "$BACKUP" -C "$TARGET" . ; echo "Backup: $BACKUP"; }  # archive current state
+rollback() { tar -xzf "$BACKUP" -C "$TARGET"; echo "Rolled back"; }       # restore archive
+validate                                      # step 1: validate input
+backup                                        # step 2: backup before change
+trap rollback ERR                             # step 3: any failure below triggers rollback
+cp "$ARTIFACT" "$TARGET/"                     # step 4: copy new artifact
+for srv in SERVER1 SERVER2 SERVER3 SERVER4 SERVER5 SERVER6 SERVER7 SERVER8 SERVER9 SERVER10; do   # deploy BAR to each of the 10 servers
+  mqsideploy ACENODE1 -e "$srv" -a "$TARGET/$(basename "$ARTIFACT")"   # deploy to one server
+done  # step 5: deploy
+trap - ERR                                    # success: disable rollback trap
+echo "Deployment OK"                          # final message
+</script>
+
+<script type="text/plain" id="w7" data-t="Email &amp; ServiceNow Alerts" data-f="alert.sh" data-k="REST API, curl, JSON">
+#!/bin/bash                                   # shebang
+# Task 7 - send email and create a ServiceNow incident. Usage: alert.sh <severity> "<message>"
+SEV="${1:?severity}"; MSG="${2:?message}"     # required arguments
+SN_URL="https://yourinstance.service-now.com" # ServiceNow base URL
+SN_USER="${SN_USER:?}"; SN_PASS="${SN_PASS:?}" # credentials from ENV (never hardcode)
+MAIL_TO="middleware-team@example.com"         # email recipient
+send_mail() {                                 # function: email alert
+  echo "$MSG" | mail -s "[$SEV] Middleware alert on $(hostname)" "$MAIL_TO"  # mail command
+}                                             # end function
+create_incident() {                           # function: REST call to Table API
+  local body                                  # JSON payload variable
+  body=$(printf '{"short_description":"[%s] %s","urgency":"%s","caller_id":"%s"}' \
+         "$SEV" "$MSG" "$([[ $SEV == CRITICAL ]] && echo 1 || echo 2)" "$SN_USER")  # build JSON
+  curl -sS -u "$SN_USER:$SN_PASS" \
+       -H "Content-Type: application/json" -H "Accept: application/json" \
+       -X POST -d "$body" "$SN_URL/api/now/table/incident" \
+       -w '\nHTTP %{http_code}\n'             # print HTTP status after response
+}                                             # end function
+send_mail                                     # always email
+[[ "$SEV" == "CRITICAL" ]] && create_incident # only critical alerts open incidents
+</script>
+
+<script type="text/plain" id="w8" data-t="Complete Middleware Framework" data-f="middleware_framework.sh" data-k="Cron, Jenkins, Git, reporting">
+#!/bin/bash                                   # shebang: run with bash
+# Task 8 - orchestrator: runs checks, writes report + metrics.json, alerts only when the state CHANGES
+# CRON (every 5 min):  */5 * * * * /opt/mw/middleware_framework.sh >> /var/log/mw_cron.log 2>&1
+# JENKINS: sh '/opt/mw/middleware_framework.sh' ; a non-zero exit fails the build
+# GIT:     cd /opt/mw && git pull --ff-only   (scripts are versioned; deploy by pulling)
+set -uo pipefail                              # no -e: we want to run ALL checks
+BASE="$(cd "$(dirname "$0")" && pwd)"         # directory of this script
+WEB="${WEB_DIR:-/var/www/mw}"                 # folder served next to the dashboard HTML
+STATE="$BASE/.last_state"                     # remembers last severity (alert de-duplication)
+exec 9>"$BASE/.lock"                          # open a lock file on file descriptor 9
+flock -n 9 || { echo "Previous run still active"; exit 0; }  # skip if another run holds the lock
+mkdir -p "$BASE/reports" "$WEB"               # make sure output folders exist
+REPORT="$BASE/reports/report_$(date +%F_%H%M).txt"           # report file name
+CHECKS=(mq_health_check.sh queue_depth.sh ace_health.sh kafka_lag.sh log_analyzer.sh)  # checks to run
+declare -A ARGS=([kafka_lag.sh]="my-group" [log_analyzer.sh]="/var/log/mq/AMQERR01.LOG")  # per-script args
+SEV=(OK WARN CRIT)                            # exit code -> status name
+worst=0; rows=()                              # highest severity seen; JSON rows for the dashboard
+echo "Middleware report $(date) on $(hostname)" > "$REPORT"  # report header
+for s in "${CHECKS[@]}"; do                   # run each check in turn
+  t0=$(date +%s)                              # start time in seconds
+  out=$(timeout 60 "$BASE/$s" ${ARGS[$s]:-} 2>&1); rc=$?     # 60 s timeout so one hung call cannot block all
+  (( rc == 124 )) && { out="TIMEOUT after 60s"; rc=2; }      # timeout(1) returns 124 -> treat as CRITICAL
+  (( rc > 2 )) && rc=2                        # any unknown exit code counts as CRITICAL
+  dur=$(( $(date +%s) - t0 ))                 # run time in seconds
+  msg=$(head -1 <<< "$out" | tr -d '"\\')     # first output line, made JSON-safe
+  rows+=("[\"${SEV[$rc]}\",\"$(date +%H:%M)\",1,$dur,\"$s\",\"$msg\"]")  # one dashboard row per check
+  printf '%-22s rc=%d\n%s\n\n' "$s" "$rc" "$out" >> "$REPORT" # append to the report
+  (( rc > worst )) && worst=$rc               # track worst severity
+done                                          # end loop
+tmp="$WEB/metrics.json.tmp"                   # write to a temp file first
+printf '{"generated":"%s","tasks":[%s]}\n' "$(date -Is)" "$(IFS=,; echo "${rows[*]}")" > "$tmp"  # JSON
+mv "$tmp" "$WEB/metrics.json"                 # atomic rename: the dashboard never reads a half-written file
+prev=$(cat "$STATE" 2>/dev/null || echo 0)    # previous severity (0 if first run)
+if (( worst != prev )); then                  # alert ONLY when the state changes
+  (( worst > 0 )) && "$BASE/alert.sh" "$([[ $worst -eq 2 ]] && echo CRITICAL || echo WARNING)" "See $REPORT"  # email + ServiceNow
+  echo "$worst" > "$STATE"                    # remember the new state
+fi                                            # end if
+find "$BASE/reports" -mtime +14 -delete       # housekeeping: delete reports older than 14 days
+exit "$worst"                                 # propagate status to cron/Jenkins
+</script>
+
+<script>
+const esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+// highlight comments: whole-line and trailing " # ..." comments
+const hl=l=>{const e=esc(l);return e.replace(/^(\s*#.*)$/,'<span class="c">$1</span>').replace(/(\s{2,}# .*|\s# .*)$/,'<span class="c">$1</span>')};
+const nav=document.getElementById("nav"),main=document.getElementById("main");
+for(let i=1;i<=8;i++){
+ const el=document.getElementById("w"+i),code=el.textContent.replace(/^\n/,"").replace(/\s+$/,"");
+ const b=document.createElement("button");b.textContent=i+". "+el.dataset.t;nav.appendChild(b);
+ const d=document.createElement("section");d.className="card";d.hidden=i!==1;
+ d.innerHTML='<div class="bar"><h2 style="margin:0;font-size:1.2rem">Task '+i+' – '+el.dataset.t+'</h2><button>Copy</button></div>'+
+ '<div class="meta"><span class="tag">'+el.dataset.f+'</span><span class="tag">'+el.dataset.k+'</span></div><pre></pre>';
+ d.querySelector("pre").innerHTML=code.split("\n").map(hl).join("\n");
+ d.querySelector(".bar button").onclick=e=>{navigator.clipboard.writeText(code).then(()=>{e.target.textContent="Copied";setTimeout(()=>e.target.textContent="Copy",1200)}).catch(()=>{})};
+ main.appendChild(d);
+ b.onclick=()=>{[...nav.children].forEach(x=>x.classList.remove("on"));b.classList.add("on");[...main.children].forEach(x=>x.hidden=true);d.hidden=false};
+ if(i===1)b.classList.add("on");
+}
+document.getElementById("th").onclick=()=>{const r=document.documentElement;r.dataset.theme=(r.dataset.theme==="dark"||(!r.dataset.theme&&matchMedia("(prefers-color-scheme:dark)").matches))?"light":"dark"};
+</script>
+<script>
+const $=s=>document.querySelector(s);
+// automation catalogue: [name, file, description, schedule]
+const T=[
+["MQ Health Check","mq_health_check.sh","Verifies QMGR1 to QMGR10 are all Running.","Cron */5 min"],
+["Queue Depth Monitoring","queue_depth.sh","Checks 5 APP queues on QMGR1 to QMGR10; flags depth above 70% of max.","Cron */5 min"],
+["ACE Health Monitoring","ace_health.sh","Checks the ACE node and SERVER1 to SERVER10; any stopped server returns CRITICAL.","Cron */5 min"],
+["Kafka Monitoring","kafka_lag.sh","Sums consumer-group lag and applies WARNING/CRITICAL thresholds.","Cron */5 min"],
+["Log Analyzer","log_analyzer.sh","Regex-parses logs, ranks AMQ error codes and counts errors per hour.","Cron hourly"],
+["Automated Deployment","deploy.sh","Validates a .bar file, backs up, deploys and auto-rolls back on error.","On demand / Jenkins"],
+["Email & ServiceNow Alerts","alert.sh","Sends email and opens a ServiceNow incident via REST for CRITICAL alerts.","Called by framework"],
+["Complete Middleware Framework","middleware_framework.sh","Runs all checks, writes a report, raises alerts and cleans old reports.","Cron */5 min + Jenkins"]];
+// SAMPLE metrics per task: [status,last run,runs 24h,avg seconds,metric label,metric value]
+let D=[["OK","2 min ago",288,1.2,"Queue managers running","10 / 10"],["WARN","2 min ago",288,2.4,"Max queue depth","74%"],["OK","2 min ago",288,3.1,"Integration servers up","10 / 10"],["CRIT","2 min ago",288,4.8,"Consumer lag","5,240"],["OK","1 hr ago",24,6,"Errors last hour","17"],["OK","Yesterday",2,42,"Deployments (rollbacks)","2 (0)"],["OK","3 hr ago",3,1.9,"Incidents created","1"],["CRIT","2 min ago",288,12.5,"Worst severity","2 (CRITICAL)"]];
+const LAG=[800,950,1200,1500,1100,900,2100,3400,4200,5240,3900,1240],ERR=[4,6,3,9,12,7,5,17,11,8,6,17];
+const cnt=s=>D.filter(d=>d[0]===s).length,pill=s=>'<span class="pill '+s+'">'+s+'</span>';
+const kp=(l,v)=>'<div class="kpi"><b data-n="'+v+'">'+v+'</b><span>'+l+'</span></div>';
+const bars=(v,c)=>{const m=Math.max(...v),w=24;return '<svg viewBox="0 0 '+v.length*w+' 90" style="width:100%;height:140px" role="img">'+v.map((x,i)=>'<rect x="'+(i*w+3)+'" y="'+(80-x/m*76)+'" width="'+(w-6)+'" height="'+x/m*76+'" rx="3" style="fill:'+c+'"><title>'+x+'</title></rect>').join('')+'</svg>'};
+function applyJ(){try{const j=JSON.parse($("#jin").value);if(!Array.isArray(j)||j.length!==8)throw 0;D=j;pin=true;render()}catch(e){alert("Invalid JSON: need an array of 8 rows")}}
+const views=["home","scripts","metrics","architecture"];
+function show(v){views.forEach(x=>$("#"+x).hidden=x!==v);document.querySelectorAll("#top button").forEach(b=>b.classList.toggle("on",b.dataset.v===v))}
+function route(){const h=location.hash.slice(1)||"home",m=h.match(/^task(\d)$/);if(m){show("scripts");const b=$("#nav").children[m[1]-1];if(b)b.click()}else show(views.includes(h)?h:"home");scrollTo(0,0)}
+document.querySelectorAll("#top button").forEach(b=>b.onclick=()=>{location.hash=b.dataset.v});
+[...$("#nav").children].forEach((b,i)=>b.addEventListener("click",()=>history.replaceState(null,"","#task"+(i+1))));
+$("#scripts").insertAdjacentHTML("afterbegin",'<p style="margin:8px 20px 0"><a href="#home">← Back to dashboard</a></p>');
+addEventListener("hashchange",route);
+</script>
+<script>
+// ---- 10 queue managers and 5 queues (same names used in the Bash scripts) ----
+const QM=Array.from({length:10},(_,i)=>"QMGR"+(i+1));
+const SV=Array.from({length:10},(_,i)=>"SERVER"+(i+1));
+const sev=x=>({OK:0,WARN:1,CRIT:2})[x],nm=["OK","WARN","CRIT"];let pin=false;
+// derive task statuses from live values using the SAME thresholds as the scripts (depth 70/90 %, lag 1000/5000)
+function sync(){if(pin)return;const mx=Math.max(...S.H.flat()),lag=last(S.lag);
+ D[1][0]=mx>=90?"CRIT":mx>=70?"WARN":"OK";D[1][5]=mx+"%";D[3][0]=lag>=5000?"CRIT":lag>=1000?"WARN":"OK";D[3][5]=Math.round(lag).toLocaleString("en-US");D[4][5]=String(Math.round(last(S.er)));
+ const w=nm[Math.max(sev(D[0][0]),sev(D[1][0]),sev(D[2][0]),sev(D[3][0]))];D[7][0]=w;D[7][5]=sev(w)+" ("+(w==="CRIT"?"CRITICAL":w==="WARN"?"WARNING":"OK")+")"}
+const Q=[["APP.ORDERS.IN","Local","Inbound orders"],["APP.PAYMENTS.IN","Local","Payment requests"],["APP.INVENTORY.OUT","Local","Stock updates"],["APP.NOTIFY.OUT","Local","E-mail / SMS notifications"],["APP.DEAD.LETTER","Dead letter","Undeliverable messages"]];
+// ---- sample time-series generator (random walk) ----
+let seed=7,NP=24,live=true,S;
+const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+const step=(v,a,lo,hi)=>Math.min(hi,Math.max(lo,v+(rnd()-.5)*a));
+const walk=(n,b,a,lo,hi)=>{let v=b;return Array.from({length:n},()=>v=+step(v,a,lo,hi).toFixed(1))};
+const R={ti:[420,80,150,900],to:[400,80,150,900],d1:[35,14,2,95],d5:[55,14,2,95],d9:[25,14,2,95],lag:[1500,900,100,6500],er:[8,6,0,30],ok:[99,1.5,94,100]};
+const gen=()=>{S={};for(const k in R)S[k]=walk(NP,...R[k]);S.H=QM.map(()=>Q.map(()=>Math.round(rnd()*90)));S.heap=SV.map(()=>Math.round(30+rnd()*50));S.mps=SV.map(()=>Math.round(40+rnd()*160));sync()};
+const tick=()=>{for(const k in R){const a=S[k];a.shift();a.push(+step(a[a.length-1],R[k][1],R[k][2],R[k][3]).toFixed(1))}S.H=S.H.map(r=>r.map(p=>Math.round(step(p,10,1,99))));S.heap=S.heap.map(v=>Math.round(step(v,10,10,98)));S.mps=S.mps.map(v=>Math.round(step(v,30,5,300)));sync()};
+const last=a=>a[a.length-1];
+// ---- tiny SVG chart helpers ----
+const lines=(A,C,th,h)=>{const M=Math.max(...A.flat(),...(th||[]))*1.1||1,n=A[0].length,px=i=>i/(n-1)*300,py=v=>96-v/M*92;
+ return '<svg viewBox="0 0 300 100" preserveAspectRatio="none" style="width:100%;height:'+(h||150)+'px">'+[25,50,75].map(y=>'<line x1="0" x2="300" y1="'+y+'" y2="'+y+'" style="stroke:var(--bd)" vector-effect="non-scaling-stroke"/>').join('')+(th||[]).map(t=>'<line x1="0" x2="300" y1="'+py(t)+'" y2="'+py(t)+'" stroke-dasharray="4" style="stroke:#cf222e" vector-effect="non-scaling-stroke"/>').join('')+A.map((a,k)=>{const p=a.map((v,i)=>px(i)+","+py(v)).join(" ");return(k?'':'<polygon points="0,100 '+p+' 300,100" style="fill:'+C[k]+';opacity:.15"/>')+'<polyline points="'+p+'" fill="none" style="stroke:'+C[k]+';stroke-width:2" vector-effect="non-scaling-stroke"/>'}).join('')+'</svg>'};
+const gauge=(p,c)=>'<svg viewBox="0 0 100 60" style="width:100%;height:105px"><path d="M10 50A40 40 0 0 1 90 50" fill="none" style="stroke:var(--bd);stroke-width:9"/><path d="M10 50A40 40 0 0 1 90 50" fill="none" pathLength="100" stroke-dasharray="'+p+' 100" style="stroke:'+c+';stroke-width:9;stroke-linecap:round"/><text x="50" y="48" text-anchor="middle" style="fill:var(--tx);font:bold 14px sans-serif">'+p+'%</text></svg>';
+const donut=c=>{let o=0,t=c[0]+c[1]+c[2],cl=["#1a7f37","#b7791f","#cf222e"];return '<svg viewBox="0 0 42 42" style="width:120px;height:120px;display:block;margin:auto"><circle cx="21" cy="21" r="15.9" fill="none" style="stroke:var(--bd);stroke-width:5"/>'+c.map((v,i)=>{const s=v/t*100,e='<circle cx="21" cy="21" r="15.9" fill="none" stroke-dasharray="'+s+' '+(100-s)+'" stroke-dashoffset="'+(25-o)+'" style="stroke:'+cl[i]+';stroke-width:5"/>';o+=s;return e}).join('')+'<text x="21" y="23" text-anchor="middle" style="fill:var(--tx);font:bold 8px sans-serif">'+t+' tasks</text></svg>'};
+const heat=()=>'<div class="heat"><i></i>'+Q.map(q=>'<i>'+q[0].split(".")[1]+'</i>').join('')+S.H.map((r,i)=>'<i>'+QM[i]+'</i>'+r.map(p=>'<u style="background:hsl('+(120-p*1.2)+' 60% 40%)">'+p+'%</u>').join('')).join('')+'</div>';
+const lb=(L,V,cr,wn,u)=>{const m=u==="%"?100:Math.max(...V,1);return '<div class="lb">'+L.map((l,i)=>'<span>'+l+'</span><div><u style="width:'+V[i]/m*100+'%;background:'+(cr&&V[i]>=cr?"#cf222e":wn&&V[i]>=wn?"#b7791f":"var(--ac)")+'"></u></div><em>'+V[i]+u+'</em>').join('')+'</div>'};
+const pn=(t,b)=>'<div class="card pn"><div class="pt">'+t+'</div>'+b+'</div>';
+const stat=(t,a,u,c)=>pn(t,'<div class="big">'+last(a)+u+'</div>'+lines([a],[c],0,40));
+// ---- main page: status banner, hero, QMGRs, queues, architecture, filterable task cards ----
+const CAT=["Monitoring","Monitoring","Monitoring","Monitoring","Analysis","Delivery","Alerting","Orchestration"];
+const OUT=["Exit code + log line per QMGR","Depth table per QMGR and queue","Exit code + list of stopped servers","Lag value + exit code","Top AMQ codes, errors per hour","Backup archive + deploy result","Email + ServiceNow incident","Report file + alerts"];
+let FL="ALL",QS="",AID="ah";
+const cp=(b,t)=>{navigator.clipboard.writeText(t).then(()=>{b.textContent="Copied";setTimeout(()=>b.textContent="Copy command",1200)}).catch(()=>{})};
+const box=(x,y,w,h,t,s,c,l)=>{const g='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="8" style="fill:'+c+'22;stroke:'+c+'"/><text x="'+(x+w/2)+'" y="'+(y+h/2+(s?-2:4))+'" text-anchor="middle" class="at">'+t+'</text>'+(s?'<text x="'+(x+w/2)+'" y="'+(y+h/2+11)+'" text-anchor="middle" class="as">'+s+'</text>':'');return l?'<a href="#'+l+'" class="nb">'+g+'</a>':'<g>'+g+'</g>'};
+const ar=(a,b,c,d)=>'<path d="M'+a+' '+b+'L'+c+' '+d+'" class="fl" marker-end="url(#'+AID+')"/>';
+const hd=(x,y,t)=>'<text x="'+x+'" y="'+y+'" class="as" style="font-weight:700;letter-spacing:.06em">'+t+'</text>';
+function archSVG(k){
+ AID="ah"+k;const P="#8250df",B="#0b6bcb",G="#1a7f37",O="#b7791f",R="#cf222e",C2="#0e7490";
+ const tk=[["MQ Health","QMGR1 to QMGR10"],["Queue Depth","5 APP queues"],["ACE Health","SERVER1 to SERVER10"],["Kafka Lag","consumer groups"],["Log Analyzer","regex parsing"],["Deploy","backup + rollback"]];
+ let s='<svg viewBox="0 0 880 480" role="img" aria-label="Architecture diagram of the middleware automations" style="width:100%;min-width:720px"><defs><marker id="'+AID+'" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" style="fill:var(--mut)"/></marker></defs>'+hd(10,12,"TRIGGERS")+hd(190,12,"ORCHESTRATE")+hd(420,12,"MONITOR AND ACT")+hd(650,12,"TARGET SYSTEMS")+hd(10,398,"OUTPUT")+hd(190,398,"REPORT AND ALERT");
+ s+=box(10,40,130,44,"Cron","*/5 * * * *",P)+box(10,110,130,44,"Jenkins CI","pipeline stage",P)+box(10,180,130,44,"Git repo","versioned scripts",P);
+ s+=box(190,100,160,130,"Task 8 Framework","middleware_framework.sh",B,"task8")+ar(140,62,190,140)+ar(140,132,190,160)+ar(140,202,190,185);
+ tk.forEach((t,i)=>{const y=20+i*60;s+=box(420,y,170,44,"Task "+(i+1)+" "+t[0],t[1],i<4?G:i==4?O:C2,"task"+(i+1))+ar(350,165,420,y+22)});
+ s+=box(650,20,200,104,"IBM MQ","QMGR1 ... QMGR10",G)+ar(590,42,650,60)+ar(590,102,650,90);
+ s+=box(650,140,200,44,"ACE node","SERVER1 ... SERVER10",G)+ar(590,162,650,162);
+ s+=box(650,200,200,44,"Kafka broker","consumer groups",G)+ar(590,222,650,222);
+ s+=box(650,260,200,44,"Log files","MQ and ACE logs",O)+ar(590,282,650,282);
+ s+=box(650,320,200,44,"ACE deploy dir","BAR files",C2)+ar(590,342,650,342);
+ s+=ar(270,230,270,408)+box(190,410,160,50,"Report file","reports/*.txt",B)+box(10,410,130,50,"Dashboard","JSON metrics",P)+ar(190,435,140,435);
+ s+=box(420,410,170,50,"Task 7 Alerts","alert.sh (curl + JSON)",R,"task7")+ar(350,435,420,435);
+ s+=box(650,410,95,50,"E-mail","SMTP",R)+box(755,410,95,50,"ServiceNow","REST API",R)+ar(590,425,650,435)+ar(590,445,755,445);
+ return '<div class="tw">'+s+'</svg></div>'}
+function drawCards(){
+ const l=T.map((t,i)=>[t,i]).filter(([t,i])=>(FL==="ALL"||D[i][0]===FL)&&(t[0]+t[1]+t[2]+CAT[i]).toLowerCase().includes(QS));
+ $("#cards").innerHTML=l.length?l.map(([t,i])=>'<div class="card tilt rise" style="margin:0;--i:'+i+'"><div class="bar"><b>'+(i+1)+'. '+t[0]+'</b>'+pill(D[i][0])+'</div><p style="color:var(--mut);margin:6px 0">'+t[2]+'</p><div class="meta"><span class="tag">'+CAT[i]+'</span><span class="tag">'+t[1]+'</span><span class="tag">'+t[3]+'</span></div><div class="meta"><span class="tag">'+document.getElementById("w"+(i+1)).dataset.k+'</span></div><div class="bar" style="margin-top:8px"><a href="#task'+(i+1)+'">View commented script →</a><button onclick="cp(this,\'./'+t[1]+'\')">Copy command</button></div></div>').join(''):'<p style="color:var(--mut)">No tasks match this filter.</p>'}
+function renderH(){
+ const w=cnt("WARN"),c=cnt("CRIT"),lv=c?"CRIT":w?"WARN":"OK";
+ $("#home").innerHTML='<main style="padding-top:6px">'+(MNT?'<div class="banner b-WARN" role="status"><b>Maintenance window active</b> · alerts muted</div>':'')+'<div class="banner b-'+lv+'" role="status"><b>'+(c?"Attention needed":w?"Degraded":"All systems healthy")+'</b> · '+c+' critical, '+w+' warning'+(ACK.size?' · '+ACK.size+' acknowledged':'')+' · updated <span id="clk">'+new Date().toLocaleTimeString()+'</span></div>'+
+ '<section class="hero"><div><span class="eyebrow">MIDDLEWARE OPERATIONS</span><h2 class="hl">Monitor, alert and deploy across<br><span class="gt">10 QMGRs · 10 servers</span></h2><p class="sub">Eight Bash automations for IBM MQ, ACE and Kafka with live metrics, runbooks and one-click drill-down. Exit codes: 0 = OK, 1 = WARNING, 2 = CRITICAL.</p><div class="ctas"><a class="btn pri" href="#metrics">Open metrics</a><a class="btn" href="#architecture">View architecture</a><a class="btn" href="#scripts">Browse scripts</a></div></div><div class="scene" aria-hidden="true"><div class="plate p1">Cron · Jenkins · Git</div><div class="plate p2">8 Bash automations</div><div class="plate p3">MQ · ACE · Kafka</div></div></section>'+
+ '<div class="grid">'+kp("Queue managers",10)+kp("Queues per QMGR",5)+kp("Integration servers",10)+kp("Healthy",cnt("OK"))+kp("Warnings",w)+kp("Critical",c)+'</div>'+
+ '<div class="card rise"><b>Queue managers (checked by Tasks 1, 2 and 8)</b><div class="chips">'+QM.map(q=>'<span class="chip" role="button" tabindex="0"><i class="dot"></i>'+q+'</span>').join('')+'</div></div>'+
+ '<div class="card rise" style="--i:1"><b>ACE integration servers on ACENODE1 (checked by Tasks 3, 6 and 8)</b><div class="chips">'+SV.map(q=>'<span class="chip" role="button" tabindex="0"><i class="dot"></i>'+q+'</span>').join('')+'</div></div>'+
+ '<div class="card rise tw" style="--i:1"><b>Queue names (defined on every queue manager)</b><table><tr><th>Queue</th><th>Type</th><th>Purpose</th></tr>'+Q.map(q=>'<tr><td><code>'+q[0]+'</code></td><td>'+q[1]+'</td><td>'+q[2]+'</td></tr>').join('')+'</table></div>'+
+ '<div class="card rise" style="--i:2"><div class="bar"><b>Architecture</b><a href="#architecture">Open full view →</a></div>'+archSVG("h")+'</div>'+
+ '<div class="bar" style="margin:16px 0 8px"><h2 style="margin:0">Automation tasks</h2><input id="qs" type="search" placeholder="Search tasks" aria-label="Search tasks"></div><div class="meta">'+["ALL","OK","WARN","CRIT"].map(f=>'<button class="fb" data-f="'+f+'" aria-pressed="'+(f===FL)+'">'+f+' ('+(f==="ALL"?D.length:cnt(f))+')</button>').join('')+'</div><div class="grid" id="cards" style="margin-top:10px"></div></main>';
+ drawCards();countUp();$("#qs").value=QS;$("#qs").oninput=e=>{QS=e.target.value.toLowerCase();drawCards()};
+ document.querySelectorAll(".fb").forEach(b=>b.onclick=()=>{FL=b.dataset.f;document.querySelectorAll(".fb").forEach(x=>x.setAttribute("aria-pressed",x===b));drawCards()})}
+function renderA(){
+ $("#architecture").innerHTML='<main style="padding-top:6px"><h2>Architecture</h2><div class="card">'+archSVG("a")+'<p style="color:var(--mut);font-size:.88rem">Dashed arrows show data flow. Click a Task box to open its commented script. Triggers start the framework, which runs the checks, writes one report and raises alerts only when a check returns WARNING or CRITICAL.</p></div><div class="card"><b>Observability flow (Prometheus + Grafana)</b>'+pgSVG("a2")+'</div><div class="card tw"><table><tr><th>Task</th><th>Category</th><th>Script</th><th>Trigger</th><th>Output</th></tr>'+T.map((t,i)=>'<tr><td><a href="#task'+(i+1)+'">'+(i+1)+'. '+t[0]+'</a></td><td>'+CAT[i]+'</td><td><code>'+t[1]+'</code></td><td>'+t[3]+'</td><td>'+OUT[i]+'</td></tr>').join('')+'</table></div></main>'}
+setInterval(()=>{const e=$("#clk");if(e)e.textContent=new Date().toLocaleTimeString()},1000);
+// ---- metrics page: Grafana-style panels ----
+function renderM(){
+ const cc=["OK","WARN","CRIT"].map(cnt),avg=Math.round(S.H.flat().reduce((a,b)=>a+b,0)/50);
+ $("#mp").innerHTML='<div class="g3">'+stat("Msgs/sec in",S.ti,"","var(--ac)")+stat("Msgs/sec out",S.to,"","#8250df")+stat("QMGR5 depth",S.d5,"%","#b7791f")+stat("Kafka lag",S.lag,"","#cf222e")+stat("Errors / hour",S.er,"","#cf222e")+stat("Success rate",S.ok,"%","#1a7f37")+'</div>'+
+ '<div class="g2">'+pn("Message throughput (msgs/sec)",lines([S.ti,S.to],["var(--ac)","#8250df"]))+pn("Queue depth % – QMGR1 / QMGR5 / QMGR9 (limits 70 / 90)",lines([S.d1,S.d5,S.d9],["#1a7f37","#b7791f","#cf222e"],[70,90]))+'</div>'+
+ pn("Queue depth heatmap – QMGR1 to QMGR10 × queues",heat())+'<div style="height:12px"></div>'+
+ pn("ACE integration servers – SERVER1 to SERVER10",'<div class="srv">'+SV.map((x,i)=>'<div class="st"><b>'+x+'</b><span><i class="dot"></i>running</span><small>heap '+S.heap[i]+'% · '+S.mps[i]+' msg/s</small></div>').join('')+'</div>')+'<div style="height:12px"></div><div class="g2">'+pn("JVM heap % per server (WARN 70 / CRIT 90)",lb(SV,S.heap,90,70,"%"))+pn("Messages/sec per server",lb(SV,S.mps,0,0,""))+pn("Max queue depth % per QMGR (WARN 70 / CRIT 90)",lb(QM,S.H.map(r=>Math.max(...r)),90,70,"%"))+'</div>'+
+ '<div class="g3">'+pn("QMGR availability (10 / 10)",gauge(100,"#1a7f37"))+pn("Average queue fill",gauge(avg,avg>70?"#b7791f":"#1a7f37"))+pn("ACE servers up (10 / 10)",gauge(100,"#1a7f37"))+pn("Task status",donut(cc))+'</div>'+
+ '<div class="g2">'+pn("Downtime last 30 days, QMGRs (SLA 99.9% = 43 min)",lb(QM,DTQ,43,30," m"))+pn("Downtime last 30 days, servers (SLA 99.9% = 43 min)",lb(SV,DTS,43,30," m"))+pn("Incident timeline",'<ul class="tl">'+INC.map(x=>'<li>'+pill(x[1])+' <b>'+x[0]+'</b> '+x[2]+'<small>'+x[3]+' · '+x[4]+'</small></li>').join('')+'</ul>')+'</div>'+'<div class="g2">'+pn("Kafka consumer lag (WARN 1000 / CRIT 5000)",lines([S.lag],["#cf222e"],[1000,5000]))+pn("Errors per hour",bars(S.er,"#cf222e"))+'</div>'+
+ '<div class="g2">'+pn("Average runtime per task (sec)",bars(D.map(d=>d[3]),"var(--ac)"))+pn("Automation status",'<div class="tw"><table><tr><th>Task</th><th>Status</th><th>Last run</th><th>Key metric</th></tr>'+D.map((d,i)=>'<tr><td><a href="#task'+(i+1)+'">'+T[i][0]+'</a></td><td>'+pill(d[0])+'</td><td>'+d[1]+'</td><td>'+d[4]+': <b>'+d[5]+'</b></td></tr>').join('')+'</table></div>')+'</div>'}
+function render(){renderH();renderM();renderA()}
+gen();
+$("#metrics").innerHTML='<main style="padding-top:6px"><div class="bar"><h2 style="margin:0">Metrics (Grafana-style, sample data)</h2><button onclick="toPG()">Prometheus + Grafana setup ↓</button><label><input type="checkbox" id="lv" checked> Live refresh</label></div><div class="meta" id="rg" style="margin:10px 0"></div><div id="mp"></div><div id="pg"></div><div class="card"><b>Update task table</b><p style="color:var(--mut);margin:4px 0">Paste a JSON array of 8 rows: [status,lastRun,runs24h,avgSec,label,value].</p><textarea id="jin"></textarea><div class="bar" style="margin-top:8px"><span></span><button onclick="applyJ()">Apply</button></div></div></main>';
+[["Last 1h",12],["Last 6h",24],["Last 24h",48]].forEach(([l,n])=>{const b=document.createElement("button");b.textContent=l;b.style.cssText="border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:6px;padding:5px 10px;cursor:pointer";b.onclick=()=>{NP=n;gen();renderM()};$("#rg").appendChild(b)});
+$("#lv").onchange=e=>live=e.target.checked;
+setInterval(()=>{if(live&&!$("#metrics").hidden){tick();renderM()}},3000);
+// 3D tilt on task cards
+$("#home").addEventListener("mousemove",e=>{const c=e.target.closest(".tilt");if(!c)return;const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;c.style.transform="perspective(700px) rotateY("+x*14+"deg) rotateX("+-y*14+"deg) translateZ(8px)"});
+$("#home").addEventListener("mouseout",e=>{const c=e.target.closest(".tilt");if(c&&!c.contains(e.relatedTarget))c.style.transform=""});
+// ---- v5: live data, drill-down, maintenance, ack, shortcuts ----
+const DTQ=[2,0,5,1,12,0,3,0,1,8],DTS=[0,4,1,0,3,0,52,2,0,1];   // sample 30-day downtime (minutes)
+let INC=[["09:12","CRIT","Kafka lag 5,240 on group orders-cg","INC0012345","resolved in 12 min"],["07:40","WARN","QMGR5 APP.ORDERS.IN depth 74%","no ticket","auto-cleared"],["Yesterday","CRIT","SERVER7 stopped","INC0012301","resolved in 52 min"]];
+const ACK=new Set();let MNT=false;
+function ack(b,n){ACK.add(n);b.textContent="Acknowledged";renderH()}
+function mnt(b){MNT=!MNT;b.textContent=MNT?"End maintenance window":"Start maintenance window";renderH()}
+function countUp(){document.querySelectorAll("#home [data-n]").forEach(e=>{const n=+e.dataset.n;if(!(n>=0))return;let t0;const f=t=>{t0=t0||t;const p=Math.min(1,(t-t0)/900);e.textContent=Math.round(n*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f)})}
+function openD(n){const q=n.startsWith("QMGR"),i=+n.replace(/\D/g,"")-1,d=$("#dlg");
+ const rows=q?[["Status","Running"],["Max queue depth",Math.max(...S.H[i])+"%"],["Queues",Q.map(x=>x[0]).join(", ")],["Runbook","Check AMQERR01.LOG, then confirm with dspmq"],["First command","dspmq -m "+n]]:[["Status","Running"],["JVM heap",S.heap[i]+"%"],["Messages/sec",S.mps[i]],["Runbook","Check the node logs for BIP errors"],["First command","mqsilist ACENODE1 -e "+n]];
+ d.innerHTML='<div class="bar"><h3 style="margin:0">'+n+'</h3><button onclick="this.closest(\'dialog\').close()">Close</button></div><table>'+rows.map(r=>'<tr><th>'+r[0]+'</th><td>'+r[1]+'</td></tr>').join('')+'</table><div class="bar" style="margin-top:10px"><button onclick="ack(this,\''+n+'\')">Acknowledge alerts</button><button onclick="mnt(this)">'+(MNT?"End":"Start")+' maintenance window</button></div>';d.showModal()}
+$("#home").addEventListener("click",e=>{const c=e.target.closest(".chip");if(c)openD(c.textContent.trim())});
+$("#home").addEventListener("keydown",e=>{const c=e.target.closest(".chip");if(c&&e.key==="Enter")openD(c.textContent.trim())});
+// load metrics.json written by middleware_framework.sh (same folder as this page); falls back to simulated data
+async function loadLive(){try{const r=await fetch("metrics.json",{cache:"no-store"});if(!r.ok)throw 0;const j=await r.json();if(!Array.isArray(j.tasks))throw 0;
+ j.tasks.forEach((x,i)=>{if(Array.isArray(x)&&x.length===6&&D[i])D[i]=x});if(Array.isArray(j.incidents))INC=j.incidents;pin=true;
+ const age=(Date.now()-Date.parse(j.generated))/6e4,b=$("#src");b.textContent=age>15?"Stale data ("+Math.round(age)+" min)":"Live data";b.classList.toggle("lv",!(age>15));render()}catch(e){}}
+loadLive();setInterval(loadLive,15000);
+$("#tg").onclick=()=>$("#th").click();
+$("#cs").onclick=e=>{const c=["task,status,last_run,runs_24h,avg_sec,metric,value"].concat(D.map((d,i)=>[T[i][0],...d].map(x=>'"'+x+'"').join(","))).join("\n");navigator.clipboard.writeText(c).then(()=>{e.target.textContent="Copied";setTimeout(()=>e.target.textContent="Copy CSV",1200)}).catch(()=>{})};
+let gk=0;addEventListener("keydown",e=>{if(/INPUT|TEXTAREA/.test(e.target.tagName))return;if(e.key==="/"){e.preventDefault();location.hash="home";setTimeout(()=>$("#qs")&&$("#qs").focus(),60)}else if(gk&&"hmsa".includes(e.key)){location.hash={h:"home",m:"metrics",s:"scripts",a:"architecture"}[e.key];gk=0}else{gk=e.key==="g"?1:0;if(gk)setTimeout(()=>gk=0,1200)}});
+// ---- Prometheus + Grafana setup guide (Metrics tab) and observability flow diagram ----
+const cpc=b=>{navigator.clipboard.writeText(b.closest(".card").querySelector("pre").textContent).then(()=>{b.textContent="Copied";setTimeout(()=>b.textContent="Copy",1200)}).catch(()=>{})};
+const CB=(t,c)=>'<div class="card" style="margin:0 0 12px"><div class="bar"><b>'+t+'</b><button onclick="cpc(this)">Copy</button></div><pre>'+c.trim().split("\n").map(hl).join("\n")+'</pre></div>';
+const sb=(n,x,y)=>'<circle cx="'+x+'" cy="'+y+'" r="10" style="fill:var(--ac)"/><text x="'+x+'" y="'+(y+4)+'" text-anchor="middle" style="fill:#fff;font:700 11px sans-serif">'+n+'</text>';
+function pgSVG(k){AID="ahp"+k;const G="#1a7f37",O="#e6522c",P="#f46800",B="#0b6bcb",R="#cf222e",V="#8250df";
+ let s='<svg viewBox="0 0 880 340" role="img" aria-label="Prometheus and Grafana monitoring flow" style="width:100%;min-width:720px"><defs><marker id="'+AID+'" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" style="fill:var(--mut)"/></marker></defs>'+hd(10,12,"EXPORTERS (on servers)")+hd(290,12,"PROMETHEUS")+hd(570,12,"ALERTING")+hd(570,182,"VISUALISATION");
+ s+=box(10,24,200,60,"IBM MQ QMGR1-10","mq_prometheus :9157",G)+box(10,96,200,60,"ACE SERVER1-10","metrics / JMX :9401-9410",G)+box(10,168,200,60,"Kafka broker","kafka_exporter :9308",G)+box(10,240,200,60,"Hosts + Bash scripts","node_exporter :9100 + textfile",O);
+ s+=[54,126,198,270].map(y=>ar(210,y,290,160)).join('');
+ s+=box(290,60,190,200,"Prometheus","scrape every 15 s · TSDB · rules",P)+ar(480,110,570,60)+ar(480,230,570,232);
+ s+=box(570,24,140,64,"Alertmanager","group · dedupe · route",R)+box(740,16,130,36,"E-mail","SMTP",R)+box(740,62,130,36,"ServiceNow","webhook + alert.sh",R)+ar(710,50,740,34)+ar(710,66,740,80);
+ s+=box(570,196,140,64,"Grafana","PromQL · refresh 5 s",V)+box(740,196,130,64,"Operators","dashboards + alerts",B)+ar(710,228,740,228);
+ s+=box(570,280,300,44,"Provisioning files","datasource.yml · dashboards.yml · alerts.yml · prometheus.yml",B);
+ s+=sb(1,200,28)+sb(2,250,160)+sb(3,385,70)+sb(4,525,78)+sb(5,725,10)+sb(6,525,218)+sb(7,725,190);
+ return '<div class="tw">'+s+'</svg></div>'}
+const PY=(n,h,p,lab)=>"    - targets: ['"+h+":"+p+"']\n      labels: {"+lab+"}";
+const PG={
+Flow:()=>pgSVG("m")+'<ol><li><b>Exporters</b> on each server expose metrics as text at <code>/metrics</code> (MQ, ACE, Kafka, hosts and our Bash scripts).</li><li><b>Prometheus pulls</b> every exporter each 15 s (pull model, so servers need only an open port).</li><li>Samples are <b>stored</b> in the local time-series database (retention e.g. 15 days).</li><li>Every 15 s Prometheus <b>evaluates alert rules</b> and sends firing alerts to Alertmanager.</li><li>Alertmanager <b>groups, de-duplicates and routes</b>: warnings to e-mail, critical also to ServiceNow.</li><li><b>Grafana queries</b> Prometheus with PromQL through a provisioned data source.</li><li>Operators watch dashboards that <b>auto-refresh every 5 s</b>.</li></ol><div class="card tw"><table><tr><th>Setting</th><th>Value</th><th>Why</th></tr><tr><td>Scrape interval</td><td>15 s</td><td>Real-time resolution without overloading queue managers</td></tr><tr><td>Rule evaluation</td><td>15 s</td><td>Alerts react within one scrape</td></tr><tr><td>Grafana refresh</td><td>5 s</td><td>Smooth live panels; data itself changes each 15 s</td></tr><tr><td>Data source timeInterval</td><td>15 s</td><td>Must match the scrape interval</td></tr><tr><td>End-to-end delay</td><td>roughly 15 to 30 s</td><td>Exporter update + scrape + refresh</td></tr></table></div>',
+Servers:()=>CB("1. IBM MQ (every queue manager host)",`# enable monitoring data in runmqsc QMGR1
+ALTER QMGR MONQ(MEDIUM) MONCHL(MEDIUM)
+# read-only monitoring group (repeat for QMGR1 ... QMGR10)
+setmqaut -m QMGR1 -t qmgr -g mqmon +connect +inq +dsp
+setmqaut -m QMGR1 -t q -n SYSTEM.ADMIN.COMMAND.QUEUE -g mqmon +dsp +put
+setmqaut -m QMGR1 -t q -n SYSTEM.DEFAULT.MODEL.QUEUE -g mqmon +dsp +get
+# exact authorities vary by MQ version: see the mq-metric-samples README
+# run the IBM mq_prometheus exporter, one process per queue manager
+./mq_prometheus -ibmmq.queueManager=QMGR1 -ibmmq.monitoredQueues='APP.*' -ibmmq.monitoredChannels='*' -ibmmq.useStatus=true -ibmmq.httpListenPort=9157
+# verify it answers
+curl -s localhost:9157/metrics | grep ibmmq_qmgr`)+CB("2. systemd unit so the exporter survives reboots",`[Unit]
+Description=MQ Prometheus exporter QMGR1
+After=network.target
+[Service]
+User=mqmon
+ExecStart=/opt/mqm-metrics/mq_prometheus -ibmmq.queueManager=QMGR1 -ibmmq.monitoredQueues=APP.* -ibmmq.httpListenPort=9157
+Restart=always
+[Install]
+WantedBy=multi-user.target`)+CB("3. ACE SERVER1-10, Kafka and host metrics",`# ACE: one metrics port per integration server, e.g. 9401 ... 9410 for SERVER1 ... SERVER10
+# option A: the metrics endpoint of your ACE version (check the ACE documentation)
+# option B: attach the Prometheus JMX exporter to each server JVM
+#   -javaagent:/opt/jmx/jmx_prometheus_javaagent.jar=9401:/opt/jmx/ace.yaml
+# Kafka: run kafka_exporter next to the broker
+kafka_exporter --kafka.server=kafkahost:9092 --web.listen-address=:9308
+# hosts: node_exporter with the textfile collector (our Bash scripts write there)
+node_exporter --collector.textfile.directory=/var/lib/node_exporter/textfile`)+CB("4. Bash scripts become Prometheus metrics (add to the loop in Task 8)",`PROM=/var/lib/node_exporter/textfile
+# one line per check: status 0 = OK, 1 = WARN, 2 = CRIT
+printf 'mw_task_status{task="%s"} %d\\nmw_task_duration_seconds{task="%s"} %d\\n' "$s" "$rc" "$s" "$dur" >> "$PROM/mw.prom.$$"
+# after the loop: atomic rename so Prometheus never reads a half-written file
+mv "$PROM/mw.prom.$$" "$PROM/mw.prom"`),
+Prometheus:()=>CB("prometheus.yml (generated for QMGR1-10 and SERVER1-10)",`global:
+  scrape_interval: 15s          # how often every target is pulled
+  evaluation_interval: 15s      # how often alert rules run
+rule_files:
+  - /etc/prometheus/alerts.yml
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: ['localhost:9093']
+scrape_configs:
+  - job_name: mq                # one exporter per queue manager
+    static_configs:
+`+QM.map((q,i)=>PY(i,"qmgr"+(i+1)+"-host",9157,"qmgr: "+q)).join("\n")+`
+  - job_name: ace               # one metrics port per integration server
+    static_configs:
+`+SV.map((q,i)=>PY(i,"acehost",9401+i,"server: "+q)).join("\n")+`
+  - job_name: kafka
+    static_configs:
+      - targets: ['kafkahost:9308']
+  - job_name: node              # host metrics + Bash textfile metrics
+    static_configs:
+      - targets: ['mqhost1:9100','acehost:9100','kafkahost:9100']`)+CB("alerts.yml (same thresholds as the Bash scripts)",`groups:
+- name: middleware
+  rules:
+  - alert: MQExporterDown
+    expr: up{job="mq"} == 0
+    for: 1m
+    labels: {severity: critical}
+    annotations: {summary: "{{ $labels.qmgr }} unreachable"}
+  - alert: QueueDepthWarn
+    expr: ibmmq_queue_depth / ibmmq_queue_max_depth * 100 > 70
+    for: 5m
+    labels: {severity: warning}
+  - alert: QueueDepthCritical
+    expr: ibmmq_queue_depth / ibmmq_queue_max_depth * 100 > 90
+    for: 2m
+    labels: {severity: critical}
+  - alert: ACEServerDown
+    expr: up{job="ace"} == 0
+    for: 1m
+    labels: {severity: critical}
+  - alert: KafkaLagHigh
+    expr: sum by (consumergroup) (kafka_consumergroup_lag) > 5000
+    for: 5m
+    labels: {severity: critical}
+  - alert: BashCheckCritical
+    expr: mw_task_status == 2
+    for: 1m
+    labels: {severity: critical}`)+CB("alertmanager.yml",`route:
+  group_by: [alertname, qmgr]
+  group_wait: 30s               # collect related alerts before the first message
+  repeat_interval: 4h           # re-notify while still firing
+  receiver: team-email
+  routes:
+    - matchers: [severity="critical"]
+      receiver: servicenow
+      continue: true            # critical alerts also go to e-mail
+receivers:
+  - name: team-email
+    email_configs:
+      - to: middleware-team@example.com
+        from: alerts@example.com
+        smarthost: smtp.example.com:587
+  - name: servicenow
+    webhook_configs:
+      - url: http://localhost:5001/alert   # small bridge that calls alert.sh / ServiceNow REST`)+CB("start and verify",`prometheus --config.file=prometheus.yml --storage.tsdb.retention.time=15d
+promtool check config prometheus.yml   # syntax check
+promtool check rules alerts.yml        # rule check
+# open http://prometheus-host:9090/targets : every target must be UP`),
+Grafana:()=>CB("provisioning/datasources/prometheus.yml",`apiVersion: 1
+datasources:
+  - name: Prometheus
+    type: prometheus
+    access: proxy
+    url: http://prometheus-host:9090
+    uid: prometheus            # referenced by the dashboard JSON
+    isDefault: true
+    jsonData:
+      timeInterval: 15s         # must match the scrape interval`)+CB("provisioning/dashboards/middleware.yml",`apiVersion: 1
+providers:
+  - name: middleware
+    folder: Middleware
+    type: file
+    options:
+      path: /var/lib/grafana/dashboards   # put dashboard JSON files here`)+'<ol><li>Install Grafana and start it: <code>systemctl enable --now grafana-server</code> (web UI on port 3000).</li><li>Copy the two files above into <code>/etc/grafana/provisioning/</code> and restart Grafana, so the data source exists without clicking.</li><li>Import the IBM MQ sample dashboards from the mq-metric-samples repository, or build panels from the PromQL tab.</li><li>Add variables <code>qmgr</code> = <code>label_values(ibmmq_qmgr_status, qmgr)</code> and <code>queue</code> = <code>label_values(ibmmq_queue_depth{qmgr="$qmgr"}, queue)</code>.</li><li>Set dashboard refresh to 5 s, time range to 1 h, min interval 15 s.</li><li>Keep alert rules in one place (Prometheus + Alertmanager as shown) to avoid duplicate notifications.</li><li>Give operators the Viewer role, enable LDAP/SSO and HTTPS.</li></ol>',
+PromQL:()=>'<div class="card tw"><table><tr><th>Panel</th><th>PromQL</th><th>Type</th></tr>'+[["Queue depth %","max by (qmgr, queue) (ibmmq_queue_depth / ibmmq_queue_max_depth * 100)","Heatmap / bar gauge"],["Oldest message age","max by (qmgr, queue) (ibmmq_queue_oldest_message_age)","Time series"],["Queue managers up","count(up{job=\"mq\"} == 1)","Stat (expect 10)"],["ACE servers up","count(up{job=\"ace\"} == 1)","Stat (expect 10)"],["Kafka lag","sum by (consumergroup) (kafka_consumergroup_lag)","Time series, limits 1000 / 5000"],["Bash task status","mw_task_status","State timeline (0 OK, 1 WARN, 2 CRIT)"],["Task runtime","mw_task_duration_seconds","Bar chart"],["Host CPU %","100 - avg by (instance) (rate(node_cpu_seconds_total{mode=\"idle\"}[5m])) * 100","Time series"]].map(r=>'<tr><td>'+r[0]+'</td><td><code>'+esc(r[1])+'</code></td><td>'+r[2]+'</td></tr>').join('')+'</table></div><p style="color:var(--mut)">Metric names depend on the exporter version. Run <code>curl localhost:9157/metrics</code> on a queue manager host and adjust the names if they differ.</p>'};
+// ---- complete end-to-end setup tabs ----
+const QMQ=Q.map(q=>"DEFINE QLOCAL('"+q[0]+"') MAXDEPTH("+(q[1]==="Dead letter"?10000:5000)+") REPLACE").join("\n");
+const ds={type:"prometheus",uid:"prometheus"},fq=(e,l)=>({refId:"A",expr:e,datasource:ds,legendFormat:l||""});
+const px=(id,title,type,x,y,w,h,e,l,fc)=>({id,title,type,datasource:ds,gridPos:{x,y,w,h},targets:[fq(e,l)],fieldConfig:{defaults:fc||{},overrides:[]}});
+const th=(a,b)=>({thresholds:{mode:"absolute",steps:[{color:"green",value:null},{color:"orange",value:a},{color:"red",value:b}]}});
+const DASH={title:"Middleware Operations",uid:"mw-ops",refresh:"5s",time:{from:"now-1h",to:"now"},schemaVersion:39,tags:["middleware"],
+ templating:{list:[{name:"qmgr",type:"query",datasource:ds,query:"label_values(ibmmq_qmgr_status, qmgr)",includeAll:true,multi:true,refresh:1},{name:"queue",type:"query",datasource:ds,query:'label_values(ibmmq_queue_depth{qmgr=~"$qmgr"}, queue)',includeAll:true,multi:true,refresh:1}]},
+ panels:[px(1,"Queue managers up","stat",0,0,6,4,'count(up{job="mq"} == 1)',"",{thresholds:{mode:"absolute",steps:[{color:"red",value:null},{color:"green",value:10}]}}),
+ px(2,"ACE servers up","stat",6,0,6,4,'count(up{job="ace"} == 1)',"",{thresholds:{mode:"absolute",steps:[{color:"red",value:null},{color:"green",value:10}]}}),
+ px(3,"Kafka lag","stat",12,0,6,4,"sum(kafka_consumergroup_lag)","",th(1000,5000)),
+ px(4,"Failing Bash checks","stat",18,0,6,4,"count(mw_task_status == 2) or vector(0)","",th(1,1)),
+ px(5,"Queue depth % (warn 70, crit 90)","timeseries",0,4,12,9,'max by (qmgr, queue) (ibmmq_queue_depth{qmgr=~"$qmgr",queue=~"$queue"} / ibmmq_queue_max_depth{qmgr=~"$qmgr",queue=~"$queue"} * 100)',"{{qmgr}} {{queue}}",Object.assign({unit:"percent",max:100},th(70,90))),
+ px(6,"Oldest message age (s)","timeseries",12,4,12,9,'max by (qmgr, queue) (ibmmq_queue_oldest_message_age{qmgr=~"$qmgr",queue=~"$queue"})',"{{qmgr}} {{queue}}",{unit:"s"}),
+ px(7,"Kafka lag per group","timeseries",0,13,12,8,"sum by (consumergroup) (kafka_consumergroup_lag)","{{consumergroup}}",th(1000,5000)),
+ px(8,"Bash check status (0 OK, 1 WARN, 2 CRIT)","state-timeline",12,13,12,8,"mw_task_status","{{task}}",th(1,2))]};
+PG.Install=()=>'<div class="card"><b>Order of work</b><ol><li>Prepare the monitoring host <code>monhost</code>: install Prometheus, Alertmanager and Grafana (cards A and B).</li><li>On each MQ host: create the 5 queues, enable monitoring and run one exporter per queue manager (Automate tab).</li><li>On <code>acehost</code>: expose a metrics port for SERVER1 to SERVER10. On the Kafka and all hosts: kafka_exporter and node_exporter.</li><li>Copy <code>prometheus.yml</code>, <code>alerts.yml</code> and <code>alertmanager.yml</code> (Prometheus tab) and reload.</li><li>Provision the Grafana data source and the dashboard JSON (Grafana and Dashboard tabs).</li><li>Run the checks in the Verify tab.</li></ol></div><div class="card tw"><table><tr><th>Host</th><th>Runs</th><th>Ports</th></tr><tr><td>monhost</td><td>Prometheus, Alertmanager, Grafana</td><td>9090, 9093, 3000</td></tr><tr><td>qmgr1-host ... qmgr10-host</td><td>QMGR1 ... QMGR10 + mq_prometheus + node_exporter</td><td>9157, 9100</td></tr><tr><td>acehost</td><td>ACENODE1 with SERVER1 ... SERVER10 + node_exporter</td><td>9401 ... 9410, 9100</td></tr><tr><td>kafkahost</td><td>Kafka + kafka_exporter + node_exporter</td><td>9308, 9100</td></tr></table></div>'+CB("A. Monitoring host: Prometheus + Alertmanager (run as root)",`#!/bin/bash
+set -euo pipefail
+PROM_VER=2.55.1          # example only: use the current release from prometheus.io
+AM_VER=0.27.0            # example only: use the current release from prometheus.io
+cd /tmp
+for p in prometheus alertmanager; do
+  useradd --no-create-home --shell /usr/sbin/nologin $p 2>/dev/null || true
+  mkdir -p /etc/$p /var/lib/$p && chown $p: /var/lib/$p
+done
+curl -LO https://github.com/prometheus/prometheus/releases/download/v$PROM_VER/prometheus-$PROM_VER.linux-amd64.tar.gz
+curl -LO https://github.com/prometheus/alertmanager/releases/download/v$AM_VER/alertmanager-$AM_VER.linux-amd64.tar.gz
+tar xzf prometheus-$PROM_VER.linux-amd64.tar.gz && tar xzf alertmanager-$AM_VER.linux-amd64.tar.gz
+cp prometheus-$PROM_VER.linux-amd64/{prometheus,promtool} alertmanager-$AM_VER.linux-amd64/{alertmanager,amtool} /usr/local/bin/
+cat > /etc/systemd/system/prometheus.service <<EOF
+[Unit]
+Description=Prometheus
+After=network-online.target
+[Service]
+User=prometheus
+ExecStart=/usr/local/bin/prometheus --config.file=/etc/prometheus/prometheus.yml --storage.tsdb.path=/var/lib/prometheus --storage.tsdb.retention.time=15d
+Restart=always
+[Install]
+WantedBy=multi-user.target
+EOF
+cat > /etc/systemd/system/alertmanager.service <<EOF
+[Unit]
+Description=Alertmanager
+After=network-online.target
+[Service]
+User=alertmanager
+ExecStart=/usr/local/bin/alertmanager --config.file=/etc/alertmanager/alertmanager.yml --storage.path=/var/lib/alertmanager
+Restart=always
+[Install]
+WantedBy=multi-user.target
+EOF
+# copy prometheus.yml + alerts.yml to /etc/prometheus and alertmanager.yml to /etc/alertmanager first
+promtool check config /etc/prometheus/prometheus.yml
+systemctl daemon-reload && systemctl enable --now prometheus alertmanager
+firewall-cmd --permanent --add-port={9090,9093,3000}/tcp && firewall-cmd --reload   # RHEL; on Ubuntu use ufw allow`)+CB("B. Grafana (Ubuntu / Debian; for RHEL use the Grafana yum repository)",`sudo apt-get install -y apt-transport-https wget gpg
+sudo mkdir -p /etc/apt/keyrings
+wget -q -O - https://apt.grafana.com/gpg.key | gpg --dearmor | sudo tee /etc/apt/keyrings/grafana.gpg > /dev/null
+echo "deb [signed-by=/etc/apt/keyrings/grafana.gpg] https://apt.grafana.com stable main" | sudo tee /etc/apt/sources.list.d/grafana.list
+sudo apt-get update && sudo apt-get install -y grafana
+# provisioning files from the Grafana + Dashboard tabs
+sudo cp prometheus.yml /etc/grafana/provisioning/datasources/
+sudo cp middleware.yml /etc/grafana/provisioning/dashboards/
+sudo mkdir -p /var/lib/grafana/dashboards && sudo cp middleware.json /var/lib/grafana/dashboards/
+sudo chown -R grafana: /var/lib/grafana/dashboards
+sudo systemctl enable --now grafana-server        # UI on http://monhost:3000 (first login admin / admin, change it)`);
+PG.Automate=()=>CB("create_queues.mqsc (the 5 queues, same on QMGR1 ... QMGR10)",QMQ+"\nALTER QMGR DEADQ('APP.DEAD.LETTER')")+CB("setup_mq_exporter.sh (run as root on the host of ONE queue manager)",`#!/bin/bash                                   # shebang
+set -euo pipefail                             # stop on any error
+QM="\${1:?usage: $0 QMGR1}"                   # queue manager name (argument 1)
+BIN=/opt/mqm-metrics/mq_prometheus            # IBM exporter binary (build from mq-metric-samples)
+PORT=9157                                     # same port on every host
+runmqsc "$QM" <<< "ALTER QMGR MONQ(MEDIUM) MONCHL(MEDIUM)"   # 1) enable monitoring data
+getent group mqmon >/dev/null || groupadd mqmon              # 2) read-only monitoring group
+id mqmon >/dev/null 2>&1 || useradd -r -g mqmon -s /sbin/nologin mqmon   # and user
+setmqaut -m "$QM" -t qmgr -g mqmon +connect +inq +dsp
+setmqaut -m "$QM" -t q -n SYSTEM.ADMIN.COMMAND.QUEUE -g mqmon +dsp +put
+setmqaut -m "$QM" -t q -n SYSTEM.DEFAULT.MODEL.QUEUE -g mqmon +dsp +get
+# if the exporter cannot connect in bindings mode, add mqmon to group mqm or use a client connection
+cat > "/etc/systemd/system/mq_prometheus-$QM.service" <<EOF
+[Unit]
+Description=MQ Prometheus exporter $QM
+After=network.target
+[Service]
+User=mqmon
+ExecStart=$BIN -ibmmq.queueManager=$QM -ibmmq.monitoredQueues=APP.* -ibmmq.monitoredChannels=* -ibmmq.useStatus=true -ibmmq.httpListenPort=$PORT
+Restart=always
+[Install]
+WantedBy=multi-user.target
+EOF
+systemctl daemon-reload && systemctl enable --now "mq_prometheus-$QM"    # 3) start now and at boot
+firewall-cmd --permanent --add-port=$PORT/tcp && firewall-cmd --reload   # 4) open the port (RHEL)
+sleep 3; curl -s localhost:$PORT/metrics | grep -m1 ibmmq_qmgr           # 5) self-test`)+CB("rollout_all.sh (run once from an admin workstation)",`#!/bin/bash
+set -euo pipefail
+for i in $(seq 1 10); do                      # QMGR1 ... QMGR10
+  host="qmgr$i-host"
+  scp setup_mq_exporter.sh create_queues.mqsc "$host":/tmp/
+  ssh "$host" "sudo runmqsc QMGR$i < /tmp/create_queues.mqsc && sudo bash /tmp/setup_mq_exporter.sh QMGR$i"
+done
+echo "All 10 queue managers configured"`)+CB("setup_ace_metrics.sh (on acehost: JMX exporter port per server)",`#!/bin/bash
+set -euo pipefail
+JAR=/opt/jmx/jmx_prometheus_javaagent.jar     # download from the prometheus/jmx_exporter releases
+mkdir -p /opt/jmx && printf 'lowercaseOutputName: true\\nrules:\\n  - pattern: ".*"\\n' > /opt/jmx/ace.yaml
+for i in $(seq 1 10); do                      # SERVER1 ... SERVER10 -> ports 9401 ... 9410
+  echo "SERVER$i: add JVM argument  -javaagent:$JAR=$((9400+i)):/opt/jmx/ace.yaml"
+done
+# apply each argument in the JVM settings of that integration server (see the ACE documentation for your version),
+# restart the server, then check: curl localhost:9401/metrics`)+CB("node_exporter on every host (systemd ExecStart)",`/usr/local/bin/node_exporter --collector.textfile.directory=/var/lib/node_exporter/textfile
+# mkdir -p /var/lib/node_exporter/textfile and give write access to the user that runs the Bash scripts`);
+PG.Dashboard=()=>'<p style="color:var(--mut)">Save as <code>/var/lib/grafana/dashboards/middleware.json</code> (the data source uid is <code>prometheus</code>, set in the Grafana tab). It has 8 panels and the <code>qmgr</code> and <code>queue</code> variables, and refreshes every 5 s.</p>'+CB("middleware.json",JSON.stringify(DASH,null,2));
+PG.Verify=()=>CB("Verification commands",`for i in $(seq 1 10); do curl -s -o /dev/null -w "QMGR$i %{http_code}\\n" http://qmgr$i-host:9157/metrics; done
+for i in $(seq 1 10); do curl -s -o /dev/null -w "SERVER$i %{http_code}\\n" http://acehost:$((9400+i))/metrics; done
+curl -s localhost:9090/api/v1/targets | grep -o '"health":"[a-z]*"' | sort | uniq -c   # all must be up
+promtool check rules /etc/prometheus/alerts.yml
+amtool check-config /etc/alertmanager/alertmanager.yml
+curl -s localhost:3000/api/health
+# alert test: stop one exporter, wait about 1 minute, expect MQExporterDown for QMGR3, then start it again
+sudo systemctl stop mq_prometheus-QMGR3; sleep 90; curl -s localhost:9093/api/v2/alerts | head -c 300; sudo systemctl start mq_prometheus-QMGR3`)+'<div class="card tw"><table><tr><th>Symptom</th><th>Likely cause</th><th>Fix</th></tr><tr><td>Target DOWN in Prometheus</td><td>Firewall or exporter stopped</td><td>Open the port, <code>systemctl status mq_prometheus-QMGRn</code></td></tr><tr><td>No ibmmq_ metrics</td><td>Exporter cannot connect (MQRC 2035) or monitoring off</td><td>Re-run the setmqaut lines, check <code>DISPLAY QMGR MONQ</code></td></tr><tr><td>Grafana shows No data</td><td>Wrong data source uid or time interval</td><td>Use uid prometheus and timeInterval 15s</td></tr><tr><td>Alert never fires</td><td>Rule syntax or wrong job label</td><td>promtool check rules, open the Alerts page in Prometheus</td></tr><tr><td>Duplicate notifications</td><td>Alerts defined in both Grafana and Prometheus</td><td>Keep Prometheus + Alertmanager only</td></tr></table></div>';
+const ORD=["Flow","Install","Servers","Automate","Prometheus","Grafana","Dashboard","Verify","PromQL"];
+function renderPG(){$("#pg").innerHTML='<h2 style="margin:24px 0 4px">Prometheus + Grafana real-time monitoring setup</h2><p style="color:var(--mut);margin:0 0 10px">How the metrics above would be collected from the 10 queue managers and 10 servers, stored, alerted on and visualised. Copy the configuration into your environment and adjust host names.</p><div class="meta" id="pgt"></div><div id="pgb" style="margin-top:12px"></div>';
+ const t=$("#pgt");ORD.forEach((k,i)=>{const b=document.createElement("button");b.className="tb";b.textContent=k;b.setAttribute("aria-pressed",i===0);b.onclick=()=>{t.querySelectorAll(".tb").forEach(x=>x.setAttribute("aria-pressed",x===b));$("#pgb").innerHTML=PG[k]()};t.appendChild(b)});$("#pgb").innerHTML=PG.Flow()}
+function toPG(){$("#pg").scrollIntoView({behavior:"smooth"})}
+renderPG();
+render();route();
+</script></body></html>
+
